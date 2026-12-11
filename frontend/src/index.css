@@ -1830,6 +1830,18 @@ body {
     cursor: grab;
     touch-action: manipulation;
     user-select: none;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.kanban-card .task-finish-btn {
+    margin-top: 1px;
+}
+
+.kanban-card-body {
+    flex: 1;
+    min-width: 0;
 }
 
 .kanban-card:hover {

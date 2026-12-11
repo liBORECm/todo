@@ -17,6 +17,8 @@ import {
     getRTaskInstances,
     updateSimpleTask,
     updateRTaskInstance,
+    finishSimpleTask,
+    finishRTaskInstance,
 } from '../api'
 import TaskItem from '../components/TaskItem'
 import SortBar, { type SortField, type SortDir } from '../components/SortBar'
@@ -229,6 +231,26 @@ export default function TasksPage() {
         }
     }
 
+    const finishItem = async (item: KanbanItem) => {
+        try {
+            if (item.kind === 'task') await finishSimpleTask(item.id)
+            else await finishRTaskInstance(item.id)
+            toast.success('Task marked as done!')
+        } catch (err) {
+            toast.error((err as Error).message)
+            return
+        }
+        const finishedAt = new Date().toISOString()
+        if (item.kind === 'task')
+            setTableTasks((ts) =>
+                ts.map((t) => (t.id === item.id ? { ...t, finishedAt } : t)),
+            )
+        else
+            setRTaskInstances((ts) =>
+                ts.map((t) => (t.id === item.id ? { ...t, finishedAt } : t)),
+            )
+    }
+
     const tasks = tableTasks.filter((t) => t.parentId === null)
     const filtered = showFinished ? tasks : tasks.filter((t) => !t.finishedAt)
     const visible = sortTasks(filtered, sortField, sortDir)
@@ -439,6 +461,7 @@ export default function TasksPage() {
                             sortField={sortField}
                             sortDir={sortDir}
                             onMove={moveToState}
+                            onFinish={finishItem}
                             onEditStates={() =>
                                 navigate(`/todo-table/${tableId}/edit`)
                             }
