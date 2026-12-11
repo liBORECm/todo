@@ -10,6 +10,7 @@ import type {
     RepeatedTaskInput,
     RepeatedTaskPatchInput,
     RTaskInstance,
+    RTaskInstancePatchInput,
     User,
     UserInput,
     TodoTableTaskCounts,
@@ -161,6 +162,15 @@ export const getRTaskInstances = (tableId: number) =>
 
 export const getRTaskInstance = (id: number) =>
     request<RTaskInstance>(`/r-task-instances/${id}`)
+
+export const updateRTaskInstance = (
+    id: number,
+    data: RTaskInstancePatchInput,
+) =>
+    request<RTaskInstance>(`/r-task-instances/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+    })
 
 export const deleteRTaskInstance = (id: number) =>
     request<void>(`/r-task-instances/${id}`, { method: 'DELETE' })

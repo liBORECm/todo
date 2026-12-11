@@ -1720,3 +1720,23 @@ body {
     gap: 8px;
     align-items: center;
 }
+
+/* ── Task state (task / instance detail) ─────── */
+
+.task-state-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.task-state-row .form-label {
+    margin-bottom: 0;
+}
+
+.task-state-select {
+    width: auto;
+    min-width: 160px;
+    padding: 6px 10px;
+    font-size: 13px;
+}

@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import type { TaskPriority, SimpleTaskBase } from '../types'
+import type { TaskPriority, SimpleTaskBase, TodoTableState } from '../types'
 import {
     getSimpleTask,
     createSimpleTask,
     updateSimpleTask,
     getSimpleTasksByTable,
+    getTodoTable,
 } from '../api'
 import ParentTaskSelect from '../components/ParentTaskSelect'
+import StateSelect from '../components/StateSelect'
 
 function toInputDate(iso: string | null | undefined): string {
     if (!iso) return ''
@@ -38,11 +40,25 @@ export default function TaskFormPage() {
         parentIdParam,
     )
     const [tableTasks, setTableTasks] = useState<SimpleTaskBase[]>([])
+    const [states, setStates] = useState<TodoTableState[]>([])
+    // undefined until loaded, so that the BE default applies
+    const [stateId, setStateId] = useState<number | null | undefined>()
 
     useEffect(() => {
         if (isEdit || !resolvedTableId) return
         getSimpleTasksByTable(resolvedTableId)
             .then(setTableTasks)
+            .catch((err) => toast.error((err as Error).message))
+    }, [isEdit, resolvedTableId])
+
+    useEffect(() => {
+        if (!resolvedTableId) return
+        getTodoTable(resolvedTableId)
+            .then((t) => {
+                setStates(t.states)
+                // New tasks start in the first state, same as the BE default
+                if (!isEdit) setStateId(t.states[0]?.id ?? null)
+            })
             .catch((err) => toast.error((err as Error).message))
     }, [isEdit, resolvedTableId])
 
@@ -56,6 +72,7 @@ export default function TaskFormPage() {
                 setDeadline(toInputDate(t.deadline))
                 setResolvedTableId(t.tableId)
                 setResolvedParentId(t.parentId)
+                setStateId(t.stateId)
             })
             .catch((err) => {
                 toast.error((err as Error).message)
@@ -80,6 +97,7 @@ export default function TaskFormPage() {
                     deadline: deadline
                         ? new Date(deadline).toISOString()
                         : undefined,
+                    stateId,
                 })
                 toast.success('Task updated.')
                 navigate(`/tasks/${id}`)
@@ -93,6 +111,7 @@ export default function TaskFormPage() {
                         ? new Date(deadline).toISOString()
                         : undefined,
                     parentId: resolvedParentId ?? undefined,
+                    stateId,
                 })
                 toast.success('Task created.')
                 navigate(
@@ -180,6 +199,20 @@ export default function TaskFormPage() {
                                 tasks={tableTasks}
                                 value={resolvedParentId}
                                 onChange={setResolvedParentId}
+                            />
+                        </div>
+                    )}
+
+                    {states.length > 0 && (
+                        <div className="form-group">
+                            <label className="form-label" htmlFor="state">
+                                State
+                            </label>
+                            <StateSelect
+                                id="state"
+                                states={states}
+                                value={stateId ?? null}
+                                onChange={setStateId}
                             />
                         </div>
                     )}

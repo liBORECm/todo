@@ -53,6 +53,7 @@ export interface SimpleTaskBase {
     description?: string
     priority: TaskPriority
     parentId: number | null
+    stateId: number | null
 }
 
 export interface SimpleTask extends SimpleTaskBase {
@@ -66,6 +67,7 @@ export interface SimpleTaskInput {
     deadline?: string
     priority?: TaskPriority
     parentId?: number | null
+    stateId?: number | null
 }
 
 export interface RTaskInstance {
@@ -79,6 +81,11 @@ export interface RTaskInstance {
     createdAt: string
     updatedAt: string
     deletedAt: string | null
+    stateId: number | null
+}
+
+export interface RTaskInstancePatchInput {
+    stateId?: number | null
 }
 
 export interface RepeatedTask {
@@ -132,4 +139,5 @@ export interface SimpleTaskPatchInput {
     deadline?: string
     priority?: TaskPriority
     parentId?: number | null
+    stateId?: number | null
 }

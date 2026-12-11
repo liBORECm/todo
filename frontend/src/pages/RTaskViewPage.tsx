@@ -1,13 +1,16 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import type { RTaskInstance } from '../types'
+import type { RTaskInstance, TodoTableState } from '../types'
 import {
     getRTaskInstance,
     finishRTaskInstance,
     deleteRTaskInstance,
+    updateRTaskInstance,
+    getTodoTable,
 } from '../api'
 import ConfirmDialog from '../components/ConfirmDialog'
+import StateSelect from '../components/StateSelect'
 
 const PRIORITY_LABEL = {
     critical: 'Critical',
@@ -32,6 +35,8 @@ export default function RTaskViewPage() {
     const [loading, setLoading] = useState(true)
     const [confirm, setConfirm] = useState(false)
     const [finishing, setFinishing] = useState(false)
+    const [states, setStates] = useState<TodoTableState[]>([])
+    const [savingState, setSavingState] = useState(false)
 
     useEffect(() => {
         getRTaskInstance(Number(id))
@@ -42,6 +47,27 @@ export default function RTaskViewPage() {
             })
             .finally(() => setLoading(false))
     }, [id, navigate])
+
+    const tableId = task?.tableId
+    useEffect(() => {
+        if (!tableId) return
+        getTodoTable(tableId)
+            .then((t) => setStates(t.states))
+            .catch((err) => toast.error((err as Error).message))
+    }, [tableId])
+
+    const handleStateChange = async (stateId: number | null) => {
+        if (!task) return
+        setSavingState(true)
+        try {
+            setTask(await updateRTaskInstance(task.id, { stateId }))
+            toast.success('State changed.')
+        } catch (err) {
+            toast.error((err as Error).message)
+        } finally {
+            setSavingState(false)
+        }
+    }
 
     const handleFinish = async () => {
         if (!task || task.finishedAt || finishing) return
@@ -173,6 +199,22 @@ export default function RTaskViewPage() {
                         </span>
                     )}
                 </div>
+
+                {states.length > 0 && (
+                    <div className="task-state-row">
+                        <label className="form-label" htmlFor="task-state">
+                            State
+                        </label>
+                        <StateSelect
+                            id="task-state"
+                            className="form-select task-state-select"
+                            states={states}
+                            value={task.stateId}
+                            onChange={handleStateChange}
+                            disabled={savingState}
+                        />
+                    </div>
+                )}
 
                 {task.description && (
                     <p

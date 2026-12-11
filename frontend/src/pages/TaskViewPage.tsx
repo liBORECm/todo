@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import type { SimpleTask } from '../types'
-import { getSimpleTask } from '../api'
+import type { SimpleTask, TodoTableState } from '../types'
+import { getSimpleTask, getTodoTable, updateSimpleTask } from '../api'
 import TaskItem from '../components/TaskItem'
+import StateSelect from '../components/StateSelect'
 import SortBar, { type SortField, type SortDir } from '../components/SortBar'
 import { sortTasks } from '../utils/sort'
 
@@ -30,6 +31,8 @@ export default function TaskViewPage() {
     const [showFinished, setShowFinished] = useState(false)
     const [sortField, setSortField] = useState<SortField>('createdAt')
     const [sortDir, setSortDir] = useState<SortDir>('desc')
+    const [states, setStates] = useState<TodoTableState[]>([])
+    const [savingState, setSavingState] = useState(false)
 
     const load = useCallback(async () => {
         try {
@@ -44,6 +47,26 @@ export default function TaskViewPage() {
     useEffect(() => {
         load()
     }, [load])
+
+    const tableId = task?.tableId
+    useEffect(() => {
+        if (!tableId) return
+        getTodoTable(tableId)
+            .then((t) => setStates(t.states))
+            .catch((err) => toast.error((err as Error).message))
+    }, [tableId])
+
+    const handleStateChange = async (stateId: number | null) => {
+        setSavingState(true)
+        try {
+            setTask(await updateSimpleTask(taskId, { stateId }))
+            toast.success('State changed.')
+        } catch (err) {
+            toast.error((err as Error).message)
+        } finally {
+            setSavingState(false)
+        }
+    }
 
     const goBack = () => {
         if (task?.parentId) navigate(`/tasks/${task.parentId}`)
@@ -161,6 +184,22 @@ export default function TaskViewPage() {
                         </span>
                     )}
                 </div>
+
+                {states.length > 0 && (
+                    <div className="task-state-row">
+                        <label className="form-label" htmlFor="task-state">
+                            State
+                        </label>
+                        <StateSelect
+                            id="task-state"
+                            className="form-select task-state-select"
+                            states={states}
+                            value={task.stateId}
+                            onChange={handleStateChange}
+                            disabled={savingState}
+                        />
+                    </div>
+                )}
 
                 {task.description && (
                     <div className="task-detail-description">
