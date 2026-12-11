@@ -2,6 +2,7 @@ import { CronJob } from 'cron'
 import { FinishableService } from '../common/finishable/finishable.service'
 import repeatedTaskService from '../repeatedTask/repeatedTask.service'
 import { RTaskInstance } from './rTaskInstance.model'
+import { assertStateOfTable, getFirstStateId } from '../common/tableState'
 
 export class RTaskInstanceService extends FinishableService<
     RTaskInstance,
@@ -47,6 +48,7 @@ export class RTaskInstanceService extends FinishableService<
                         task.description,
                         task.priority,
                         deadline,
+                        await getFirstStateId(task.tableId),
                     )
                     await this.create(rTaskInstance)
                 },
@@ -56,6 +58,24 @@ export class RTaskInstanceService extends FinishableService<
             )
             this.jobs.push(job)
         }
+    }
+
+    public edit(id: number, record: RTaskInstance): Promise<RTaskInstance> {
+        return super.edit(id, record, async () => {
+            if (record.stateId !== undefined)
+                await assertStateOfTable(
+                    (await this.get(id)).tableId,
+                    record.stateId,
+                )
+        })
+    }
+
+    public create(record: RTaskInstance): Promise<RTaskInstance> {
+        return super.create(record, async () => {
+            if (record.stateId === undefined)
+                record.stateId = await getFirstStateId(record.tableId)
+            else await assertStateOfTable(record.tableId, record.stateId)
+        })
     }
 }
 

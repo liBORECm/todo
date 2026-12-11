@@ -13,6 +13,7 @@ export class RTaskInstance extends FinishalbeEntity {
         public description: string | null,
         public priority: TaskPriority,
         public deadline: Date | null,
+        public stateId: number | null,
     ) {
         super(id, createdAt, updatedAt, deletedAt, finishedAt)
     }
@@ -62,6 +63,10 @@ export class RTaskInstance extends FinishalbeEntity {
  *                  type: string
  *                  format: date-time
  *                  nullable: true
+ *              stateId:
+ *                  type: number
+ *                  nullable: true
+ *                  description: Id of a state of the instance table. Null means the instance has no state.
  *
  *      RTaskInstanceInput:
  *          type: object
@@ -82,6 +87,10 @@ export class RTaskInstance extends FinishalbeEntity {
  *                  type: string
  *                  format: date-time
  *                  nullable: true
+ *              stateId:
+ *                  type: number
+ *                  nullable: true
+ *                  description: Id of a state of the instance table. Defaults to the first state of the table by position.
  *
  *      RTaskInstancePatchInput:
  *          type: object
@@ -97,6 +106,10 @@ export class RTaskInstance extends FinishalbeEntity {
  *                  type: string
  *                  format: date-time
  *                  nullable: true
+ *              stateId:
+ *                  type: number
+ *                  nullable: true
+ *                  description: Id of a state of the instance table. Null removes the state.
  *
  */
 // #endregion
