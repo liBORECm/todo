@@ -15,6 +15,17 @@ export class TodoTableBase extends CRUDEntity {
     }
 }
 
+export class TodoTableState {
+    constructor(
+        public id: number,
+        public tableId: number,
+        public state: string,
+        public position: number,
+        public createdAt: Date,
+        public updatedAt: Date,
+    ) {}
+}
+
 export class TodoTable extends TodoTableBase {
     constructor(
         public id: number,
@@ -24,6 +35,7 @@ export class TodoTable extends TodoTableBase {
         public name: string,
         public silent: boolean,
         public users: User[],
+        public states: TodoTableState[],
     ) {
         super(id, createdAt, updatedAt, deletedAt, name, silent)
     }
@@ -86,11 +98,59 @@ export class TodoTree {
  *              - type: object
  *                required:
  *                    - users
+ *                    - states
  *                properties:
  *                    users:
  *                        type: array
  *                        items:
  *                            $ref: '#/components/schemas/User'
+ *                    states:
+ *                        type: array
+ *                        description: States of the table ordered by position
+ *                        items:
+ *                            $ref: '#/components/schemas/TodoTableState'
+ *
+ *      TodoTableState:
+ *          type: object
+ *          required:
+ *              - id
+ *              - tableId
+ *              - state
+ *              - position
+ *              - createdAt
+ *              - updatedAt
+ *          properties:
+ *              id:
+ *                  type: number
+ *              tableId:
+ *                  type: number
+ *              state:
+ *                  type: string
+ *              position:
+ *                  type: number
+ *              createdAt:
+ *                  type: string
+ *                  format: date-time
+ *              updatedAt:
+ *                  type: string
+ *                  format: date-time
+ *
+ *      TodoTableStateInput:
+ *          type: object
+ *          required:
+ *              - state
+ *          properties:
+ *              state:
+ *                  type: string
+ *
+ *      TodoTableStatePositionInput:
+ *          type: object
+ *          required:
+ *              - position
+ *          properties:
+ *              position:
+ *                  type: number
+ *                  description: Target index (0-based) in the ordered states
  */
 
 /**

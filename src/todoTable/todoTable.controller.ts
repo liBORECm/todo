@@ -41,6 +41,57 @@ class todoTableController extends CRUDController<
             }
         })
 
+        router.post('/:id/state', async (req, res) => {
+            const id = Number(req.params.id)
+            try {
+                const result = await this.service.addState(id, req.body?.state)
+                return res.status(200).json(result)
+            } catch (e) {
+                console.log(e)
+                if (isHttpError(e))
+                    return res.status(e.status).json({ error: e.message })
+
+                const { status, message } = InternalError
+                return res.status(status).json({ error: message })
+            }
+        })
+
+        router.patch('/:id/state/:stateId/position', async (req, res) => {
+            const id = Number(req.params.id)
+            const stateId = Number(req.params.stateId)
+            try {
+                const result = await this.service.setStatePosition(
+                    id,
+                    stateId,
+                    req.body?.position,
+                )
+                return res.status(200).json(result)
+            } catch (e) {
+                console.log(e)
+                if (isHttpError(e))
+                    return res.status(e.status).json({ error: e.message })
+
+                const { status, message } = InternalError
+                return res.status(status).json({ error: message })
+            }
+        })
+
+        router.delete('/:id/state/:stateId', async (req, res) => {
+            const id = Number(req.params.id)
+            const stateId = Number(req.params.stateId)
+            try {
+                await this.service.deleteState(id, stateId)
+                return res.sendStatus(200)
+            } catch (e) {
+                console.log(e)
+                if (isHttpError(e))
+                    return res.status(e.status).json({ error: e.message })
+
+                const { status, message } = InternalError
+                return res.status(status).json({ error: message })
+            }
+        })
+
         const router0 = express.Router()
         router0.use('/todo-table', router)
         return router0
@@ -179,6 +230,139 @@ export default new todoTableController().routes()
  */
 
 // #region AI-GENERATED SWAGGER
+/**
+ * @swagger
+ * /api/v1/todo-table/{id}/state:
+ *  post:
+ *      tags:
+ *          - Todo table
+ *      summary: Register a new state for a todo table. It is placed after the last state.
+ *      parameters:
+ *          - name: id
+ *            in: path
+ *            description: Id of a todo table
+ *            required: true
+ *            schema:
+ *              type: number
+ *      requestBody:
+ *          required: true
+ *          content:
+ *              application/json:
+ *                  schema:
+ *                      $ref: '#/components/schemas/TodoTableStateInput'
+ *      responses:
+ *          200:
+ *              description: Created state
+ *              content:
+ *                  application/json:
+ *                      schema:
+ *                          $ref: '#/components/schemas/TodoTableState'
+ *          400:
+ *              description: Bad request
+ *              content:
+ *                  application/json:
+ *                      schema:
+ *                          $ref: '#/components/schemas/BadRequestError'
+ *          404:
+ *              description: Not found
+ *              content:
+ *                  application/json:
+ *                      schema:
+ *                          $ref: '#/components/schemas/NotFoundError'
+ *          500:
+ *              description: Internal error
+ *              content:
+ *                  application/json:
+ *                      schema:
+ *                          $ref: '#/components/schemas/InternalError'
+ *
+ * /api/v1/todo-table/{id}/state/{stateId}/position:
+ *  patch:
+ *      tags:
+ *          - Todo table
+ *      summary: Move a state to the given index (0-based) of the ordered states. Positions of all states of the table are renumbered to 0..n-1. Index past the end moves the state to the end.
+ *      parameters:
+ *          - name: id
+ *            in: path
+ *            description: Id of a todo table
+ *            required: true
+ *            schema:
+ *              type: number
+ *          - name: stateId
+ *            in: path
+ *            description: Id of a state
+ *            required: true
+ *            schema:
+ *              type: number
+ *      requestBody:
+ *          required: true
+ *          content:
+ *              application/json:
+ *                  schema:
+ *                      $ref: '#/components/schemas/TodoTableStatePositionInput'
+ *      responses:
+ *          200:
+ *              description: All states of the table ordered by position
+ *              content:
+ *                  application/json:
+ *                      schema:
+ *                          type: array
+ *                          items:
+ *                              $ref: '#/components/schemas/TodoTableState'
+ *          400:
+ *              description: Bad request
+ *              content:
+ *                  application/json:
+ *                      schema:
+ *                          $ref: '#/components/schemas/BadRequestError'
+ *          404:
+ *              description: Not found
+ *              content:
+ *                  application/json:
+ *                      schema:
+ *                          $ref: '#/components/schemas/NotFoundError'
+ *          500:
+ *              description: Internal error
+ *              content:
+ *                  application/json:
+ *                      schema:
+ *                          $ref: '#/components/schemas/InternalError'
+ *
+ * /api/v1/todo-table/{id}/state/{stateId}:
+ *  delete:
+ *      tags:
+ *          - Todo table
+ *      summary: Delete a state of a todo table. Tasks and instances in this state are left without a state.
+ *      parameters:
+ *          - name: id
+ *            in: path
+ *            description: Id of a todo table
+ *            required: true
+ *            schema:
+ *              type: number
+ *          - name: stateId
+ *            in: path
+ *            description: Id of a state
+ *            required: true
+ *            schema:
+ *              type: number
+ *      responses:
+ *          200:
+ *              description: State deleted successfully
+ *          404:
+ *              description: Not found
+ *              content:
+ *                  application/json:
+ *                      schema:
+ *                          $ref: '#/components/schemas/NotFoundError'
+ *          500:
+ *              description: Internal error
+ *              content:
+ *                  application/json:
+ *                      schema:
+ *                          $ref: '#/components/schemas/InternalError'
+ */
+
 /**
  * @swagger
  * /api/v1/todo-table/{id}:
