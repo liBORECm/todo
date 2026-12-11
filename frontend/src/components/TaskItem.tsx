@@ -5,10 +5,13 @@ import type { SimpleTaskBase } from '../types'
 import { finishSimpleTask, deleteSimpleTask } from '../api'
 import ThreeDotsMenu from './ThreeDotsMenu'
 import ConfirmDialog from './ConfirmDialog'
+import StateBadge from './StateBadge'
 
 interface Props {
     task: SimpleTaskBase
     onRefresh: () => void
+    // Name of the kanban state of the task, if it has one
+    stateName?: string
 }
 
 const priorityLabels = {
@@ -29,7 +32,7 @@ function formatDeadline(iso: string) {
     return { label, overdue }
 }
 
-export default function TaskItem({ task, onRefresh }: Props) {
+export default function TaskItem({ task, onRefresh, stateName }: Props) {
     const navigate = useNavigate()
     const [confirm, setConfirm] = useState(false)
     const [finishing, setFinishing] = useState(false)
@@ -98,6 +101,7 @@ export default function TaskItem({ task, onRefresh }: Props) {
                             <span className="badge-dot" />
                             {priorityLabels[task.priority]}
                         </span>
+                        {stateName && <StateBadge state={stateName} />}
                         {deadline && (
                             <span
                                 className={`task-deadline${deadline.overdue && !isFinished ? ' overdue' : ''}`}

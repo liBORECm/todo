@@ -279,7 +279,14 @@ export default function TaskViewPage() {
             ) : (
                 <div className="task-list-card">
                     {visibleSubtasks.map((sub) => (
-                        <TaskItem key={sub.id} task={sub} onRefresh={load} />
+                        <TaskItem
+                            key={sub.id}
+                            task={sub}
+                            onRefresh={load}
+                            stateName={
+                                states.find((s) => s.id === sub.stateId)?.state
+                            }
+                        />
                     ))}
                 </div>
             )}

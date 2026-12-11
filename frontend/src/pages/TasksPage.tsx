@@ -251,6 +251,9 @@ export default function TasksPage() {
             )
     }
 
+    const stateName = (stateId: number | null) =>
+        states.find((s) => s.id === stateId)?.state
+
     const tasks = tableTasks.filter((t) => t.parentId === null)
     const filtered = showFinished ? tasks : tasks.filter((t) => !t.finishedAt)
     const visible = sortTasks(filtered, sortField, sortDir)
@@ -397,6 +400,7 @@ export default function TasksPage() {
                                             key={task.id}
                                             task={task}
                                             onRefresh={refresh}
+                                            stateName={stateName(task.stateId)}
                                         />
                                     ))}
                                 </div>
@@ -433,6 +437,9 @@ export default function TasksPage() {
                                                                 onRefresh={
                                                                     loadRTasks
                                                                 }
+                                                                stateName={stateName(
+                                                                    task.stateId,
+                                                                )}
                                                             />
                                                         ),
                                                     )}

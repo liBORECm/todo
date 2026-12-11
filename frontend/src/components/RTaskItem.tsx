@@ -5,6 +5,7 @@ import type { RTaskInstance } from '../types'
 import { deleteRTaskInstance, finishRTaskInstance } from '../api'
 import ThreeDotsMenu from './ThreeDotsMenu'
 import ConfirmDialog from './ConfirmDialog'
+import StateBadge from './StateBadge'
 
 const PRIORITY_LABEL = {
     critical: 'Critical',
@@ -28,9 +29,11 @@ function formatDeadline(iso: string) {
 interface Props {
     task: RTaskInstance
     onRefresh: () => void
+    // Name of the kanban state of the instance, if it has one
+    stateName?: string
 }
 
-export default function RTaskItem({ task, onRefresh }: Props) {
+export default function RTaskItem({ task, onRefresh, stateName }: Props) {
     const navigate = useNavigate()
     const [confirm, setConfirm] = useState(false)
     const [finishing, setFinishing] = useState(false)
@@ -118,6 +121,7 @@ export default function RTaskItem({ task, onRefresh }: Props) {
                             </svg>
                             Recurring
                         </span>
+                        {stateName && <StateBadge state={stateName} />}
                         {deadline && (
                             <span
                                 className={`task-deadline${deadline.overdue && !isFinished ? ' overdue' : ''}`}

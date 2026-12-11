@@ -473,6 +473,12 @@ body {
     color: var(--navy);
 }
 
+.badge-state {
+    background: var(--surface);
+    border-color: var(--pink);
+    color: var(--pink);
+}
+
 .task-deadline {
     font-size: 11px;
     font-weight: 500;
