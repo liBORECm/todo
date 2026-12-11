@@ -7,6 +7,7 @@ export class User extends CRUDEntity {
         public updatedAt: Date,
         public deletedAt: Date,
         public name: string,
+        public notificationCron: string | null,
     ) {
         super(id, createdAt, updatedAt, deletedAt)
     }
@@ -39,6 +40,10 @@ export class User extends CRUDEntity {
  *                  nullable: true
  *              name:
  *                  type: string
+ *              notificationCron:
+ *                  type: string
+ *                  nullable: true
+ *                  description: 5-field cron (Europe/Prague) when the notification is sent. Null disables notifications.
  *
  *      UserInput:
  *          type: object
@@ -47,12 +52,20 @@ export class User extends CRUDEntity {
  *          properties:
  *              name:
  *                  type: string
+ *              notificationCron:
+ *                  type: string
+ *                  nullable: true
+ *                  description: 5-field cron (Europe/Prague) when the notification is sent. Null disables notifications. Defaults to 0 7 * * *.
  *
  *      UserPatchInput:
  *          type: object
  *          properties:
  *              name:
  *                  type: string
+ *              notificationCron:
+ *                  type: string
+ *                  nullable: true
+ *                  description: 5-field cron (Europe/Prague) when the notification is sent. Null disables notifications.
  *
  */
 // #endregion

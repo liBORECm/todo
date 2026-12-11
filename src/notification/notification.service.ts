@@ -1,4 +1,4 @@
-import cron from 'node-cron'
+import cron, { ScheduledTask } from 'node-cron'
 import userService from '../user/user.service'
 import simpleTaskService from '../simpleTask/simpleTask.service'
 import { SimpleTaskBase, TaskPriority } from '../simpleTask/simpleTask.model'
@@ -47,12 +47,44 @@ function formatTask(task: NotifiableTask, includeTableName: boolean): string {
 
 class NotificationService {
     ntfyUrl: string
+    private jobs: ScheduledTask[] = []
 
     constructor() {
         this.ntfyUrl = process.env.NTFY_URL ?? 'http://ntfy.liborec.eu'
-        cron.schedule('0 7 * * *', () => this.sendNotifications(), {
-            timezone: 'Europe/Prague',
-        })
+        this.schedule()
+        // Users can change their notification cron, so reschedule on every change
+        userService.registerMutationHook(() => this.schedule())
+    }
+
+    /**
+     * Schedules a notification job for every user with a notification cron.
+     * Old jobs are swapped for new ones synchronously after the users are loaded,
+     * so overlapping calls can't leave duplicate jobs behind.
+     */
+    async schedule() {
+        const users = await userService.getAll()
+
+        const jobs: ScheduledTask[] = []
+        for (const user of users) {
+            if (user.notificationCron === null) continue
+            try {
+                jobs.push(
+                    cron.schedule(
+                        user.notificationCron,
+                        () =>
+                            this.sendNotification(user.id).catch((e) =>
+                                console.log(e),
+                            ),
+                        { timezone: 'Europe/Prague' },
+                    ),
+                )
+            } catch (e) {
+                console.log(e)
+            }
+        }
+
+        for (const job of this.jobs) job.destroy()
+        this.jobs = jobs
     }
 
     async sendNotifications() {

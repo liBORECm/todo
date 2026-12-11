@@ -7,6 +7,9 @@ import todoTableService from '../todoTable/todoTable.service'
 import simpleTaskService from '../simpleTask/simpleTask.service'
 import rTaskInstanceService from '../rTaskInstance/rTaskInstance.service'
 import { isUrgent } from '../common/taskUrgency'
+import { isValidCron } from 'cron-validator'
+import { validate as isSchedulableCron } from 'node-cron'
+import HttpError, { InvaliadCRON } from '../common/httpError'
 
 export type TodoTableTaskCounts = {
     tableId: number
@@ -15,6 +18,55 @@ export type TodoTableTaskCounts = {
 }
 
 class UserService extends CRUDService<User, User> {
+    private onMutated: (() => void) | null = null
+
+    public registerMutationHook(cb: () => void) {
+        this.onMutated = cb
+    }
+
+    /**
+     * Normalizes whitespace of the notification cron and checks it is a valid 5-field cron.
+     * Null (no notifications) and undefined (not changed) are left as they are.
+     */
+    private validateNotificationCron(record: User) {
+        const cron = record.notificationCron
+        if (cron === null || cron === undefined) return
+        if (typeof cron !== 'string') throw new HttpError(InvaliadCRON)
+
+        const normalized = cron.trim().split(/\s+/).join(' ')
+        if (normalized.split(' ').length !== 5)
+            throw new HttpError(InvaliadCRON)
+        if (
+            !isValidCron(normalized, { alias: true }) ||
+            !isSchedulableCron(normalized)
+        )
+            throw new HttpError(InvaliadCRON)
+
+        record.notificationCron = normalized
+    }
+
+    public async create(record: User): Promise<User> {
+        const result = await super.create(record, async () =>
+            this.validateNotificationCron(record),
+        )
+        this.onMutated?.()
+        return result
+    }
+
+    public async edit(id: number, record: User): Promise<User> {
+        const result = await super.edit(id, record, async () =>
+            this.validateNotificationCron(record),
+        )
+        this.onMutated?.()
+        return result
+    }
+
+    public async delete(id: number): Promise<boolean> {
+        const result = await super.delete(id)
+        this.onMutated?.()
+        return result
+    }
+
     public async getTodoTables(
         userId: number,
         modifier?: Knex.QueryCallbackWithArgs<any, any>,
