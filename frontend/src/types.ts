@@ -12,6 +12,8 @@ export interface TodoTable {
 export interface User {
     id: number
     name: string
+    // 5-field cron (Europe/Prague), null means no notifications
+    notificationCron: string | null
     createdAt: string
     updatedAt: string
     deletedAt: string | null
@@ -19,6 +21,11 @@ export interface User {
 
 export interface UserInput {
     name: string
+}
+
+export interface UserPatchInput {
+    name?: string
+    notificationCron?: string | null
 }
 
 export interface TodoTableState {

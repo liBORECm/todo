@@ -1895,3 +1895,15 @@ body {
     font-size: 12px;
     color: var(--muted);
 }
+
+/* ── User settings ───────────────────────────── */
+
+.cron-input {
+    font-family:
+        ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono',
+        monospace;
+}
+
+.cron-presets {
+    margin: 10px 0;
+}

@@ -13,6 +13,7 @@ import type {
     RTaskInstancePatchInput,
     User,
     UserInput,
+    UserPatchInput,
     TodoTableTaskCounts,
 } from './types'
 
@@ -87,6 +88,14 @@ export const deleteTodoTableState = (tableId: number, stateId: number) =>
     })
 
 export const getUsers = () => request<User[]>('/user?limit=1000')
+
+export const getUser = (id: number) => request<User>(`/user/${id}`)
+
+export const updateUser = (id: number, data: UserPatchInput) =>
+    request<User>(`/user/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+    })
 
 export const createUser = (data: UserInput) =>
     request<User>('/user', {

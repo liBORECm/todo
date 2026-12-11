@@ -17,6 +17,7 @@ import TaskFormPage from './pages/TaskFormPage'
 import RepeatedTaskFormPage from './pages/RepeatedTaskFormPage'
 import RTaskViewPage from './pages/RTaskViewPage'
 import UserSelectionPage from './pages/UserSelectionPage'
+import UserSettingsPage from './pages/UserSettingsPage'
 import { UserProvider, useUser } from './context/UserContext'
 import { ThemeProvider } from './context/ThemeContext'
 import ThemeSwitcher from './components/ThemeSwitcher'
@@ -37,6 +38,13 @@ function Navbar() {
             </Link>
             <div className="navbar-actions">
                 <ThemeSwitcher />
+                <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => navigate('/settings')}
+                >
+                    Settings
+                </button>
                 <button
                     type="button"
                     className="btn btn-ghost btn-sm"
@@ -66,6 +74,14 @@ function AppShell() {
                     element={
                         <RequireUser>
                             <TodoTablesPage />
+                        </RequireUser>
+                    }
+                />
+                <Route
+                    path="/settings"
+                    element={
+                        <RequireUser>
+                            <UserSettingsPage />
                         </RequireUser>
                     }
                 />
