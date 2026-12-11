@@ -28,6 +28,10 @@ export const InvalidDuration: ErrorCase = {
     status: 400,
     message: 'Invalid duration',
 }
+export const StateNotInTable: ErrorCase = {
+    status: 400,
+    message: 'State doesnt belong to the table',
+}
 export const BadRequest: ErrorCase = {
     status: 400,
     message: 'Bad request',

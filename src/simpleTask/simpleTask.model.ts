@@ -19,6 +19,7 @@ export class SimpleTaskBase extends FinishalbeEntity {
         public description: string,
         public priority: TaskPriority,
         public parentId: number | null,
+        public stateId: number | null,
     ) {
         super(id, createdAt, updatedAt, deletedAt, finishedAt)
     }
@@ -37,6 +38,7 @@ export class SimpleTask extends SimpleTaskBase {
         public description: string,
         public priority: TaskPriority,
         public parentId: number | null,
+        public stateId: number | null,
         public subtasks: SimpleTaskBase[],
     ) {
         super(
@@ -51,6 +53,7 @@ export class SimpleTask extends SimpleTaskBase {
             description,
             priority,
             parentId,
+            stateId,
         )
     }
 }
@@ -119,6 +122,10 @@ export class SimpleTaskShort {
  *              parentId:
  *                  type: number
  *                  nullable: true
+ *              stateId:
+ *                  type: number
+ *                  nullable: true
+ *                  description: Id of a state of the task table. Null means the task has no state.
  *
  *      SimpleTask:
  *          allOf:
@@ -150,6 +157,10 @@ export class SimpleTaskShort {
  *              parentId:
  *                  type: number
  *                  nullable: true
+ *              stateId:
+ *                  type: number
+ *                  nullable: true
+ *                  description: Id of a state of the task table. Defaults to the first state of the table by position.
  *
  *      SimpleTaskPatchInput:
  *          type: object
@@ -166,6 +177,10 @@ export class SimpleTaskShort {
  *              parentId:
  *                  type: number
  *                  nullable: true
+ *              stateId:
+ *                  type: number
+ *                  nullable: true
+ *                  description: Id of a state of the task table. Null removes the state.
  *
  *      SimpleTaskShort:
  *          type: object

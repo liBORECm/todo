@@ -6,6 +6,7 @@ import HttpError, {
     UnfinishedSubtask,
 } from '../common/httpError'
 import { SimpleTask, SimpleTaskBase } from './simpleTask.model'
+import { assertStateOfTable, getFirstStateId } from '../common/tableState'
 
 class SimpleTaskService extends FinishableService<SimpleTaskBase, SimpleTask> {
     private async getParent(
@@ -47,6 +48,11 @@ class SimpleTaskService extends FinishableService<SimpleTaskBase, SimpleTask> {
             }
             if (await this.isCyclicRec(record, id))
                 throw new HttpError(CannotCreateCycles)
+            if (record.stateId !== undefined)
+                await assertStateOfTable(
+                    (await this.get(id)).tableId,
+                    record.stateId,
+                )
         })
     }
 
@@ -59,6 +65,9 @@ class SimpleTaskService extends FinishableService<SimpleTaskBase, SimpleTask> {
                 )
                     throw new HttpError(ParentDoesntExist)
             }
+            if (record.stateId === undefined)
+                record.stateId = await getFirstStateId(record.tableId)
+            else await assertStateOfTable(record.tableId, record.stateId)
         })
     }
 
@@ -106,6 +115,7 @@ class SimpleTaskService extends FinishableService<SimpleTaskBase, SimpleTask> {
                 baseTask.description,
                 baseTask.priority,
                 baseTask.parentId,
+                baseTask.stateId,
                 subtasks,
             )
         })
