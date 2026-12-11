@@ -13,6 +13,23 @@ type NotifiableTask = {
     tableName: string
 }
 
+/**
+ * Low priority tasks and standard tasks without a deadline are not worth a daily push.
+ */
+function isNotifiable(task: {
+    priority: TaskPriority
+    deadline: Date | null
+}): boolean {
+    switch (task.priority) {
+        case TaskPriority.CRITICAL:
+            return true
+        case TaskPriority.STANDARD:
+            return task.deadline !== null
+        case TaskPriority.LOW:
+            return false
+    }
+}
+
 function formatTask(task: NotifiableTask, includeTableName: boolean): string {
     const deadlineText = task.deadline
         ? ` (due ${task.deadline.toLocaleString('en-GB', {
@@ -56,17 +73,19 @@ class NotificationService {
         )
         const tableIds = tables.map((table) => table.id)
 
-        let allSimpleTasks: SimpleTaskBase[] = await simpleTaskService.getAll(
-            (query) =>
+        let allSimpleTasks: SimpleTaskBase[] = (
+            await simpleTaskService.getAll((query) =>
                 query
                     .whereIn('table_id', tableIds)
                     .whereNull('parent_id')
                     .whereNull('finished_at'),
-        )
-        let allRepeatedTasks: RTaskInstance[] =
+            )
+        ).filter(isNotifiable)
+        let allRepeatedTasks: RTaskInstance[] = (
             await rTaskInstanceService.getAll((query) =>
                 query.whereIn('table_id', tableIds).whereNull('finished_at'),
             )
+        ).filter(isNotifiable)
 
         const totalCount = allSimpleTasks.length + allRepeatedTasks.length
         if (totalCount === 0) return
