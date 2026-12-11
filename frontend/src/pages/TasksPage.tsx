@@ -7,6 +7,7 @@ import type {
     TreeTask,
     RepeatedTask,
     RTaskInstance,
+    TodoTableState,
 } from '../types'
 import {
     getTodoTable,
@@ -14,15 +15,18 @@ import {
     getTableTree,
     getRepeatedTasks,
     getRTaskInstances,
+    updateSimpleTask,
+    updateRTaskInstance,
 } from '../api'
 import TaskItem from '../components/TaskItem'
 import SortBar, { type SortField, type SortDir } from '../components/SortBar'
 import TreeView from '../components/TreeView'
 import RepeatedTaskItem from '../components/RepeatedTaskItem'
 import RTaskItem from '../components/RTaskItem'
+import KanbanBoard, { type KanbanItem } from '../components/KanbanBoard'
 import { sortTasks } from '../utils/sort'
 
-type ViewMode = 'list' | 'tree' | 'repeated'
+type ViewMode = 'list' | 'tree' | 'kanban' | 'repeated'
 
 const IconList = () => (
     <svg
@@ -61,6 +65,23 @@ const IconTree = () => (
     </svg>
 )
 
+const IconKanban = () => (
+    <svg
+        width="15"
+        height="15"
+        viewBox="0 0 15 15"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <rect x="1" y="1.5" width="3.5" height="12" rx="1" />
+        <rect x="5.75" y="1.5" width="3.5" height="8" rx="1" />
+        <rect x="10.5" y="1.5" width="3.5" height="10" rx="1" />
+    </svg>
+)
+
 const IconRepeat = () => (
     <svg
         width="15"
@@ -86,7 +107,9 @@ export default function TasksPage() {
     const [searchParams] = useSearchParams()
 
     const [table, setTable] = useState<TodoTable | null>(null)
-    const [tasks, setTasks] = useState<SimpleTaskBase[]>([])
+    // All tasks of the table including subtasks; the list shows only top-level ones
+    const [tableTasks, setTableTasks] = useState<SimpleTaskBase[]>([])
+    const [states, setStates] = useState<TodoTableState[]>([])
     const [treeTasks, setTreeTasks] = useState<TreeTask[]>([])
     const [repeatedTasks, setRepeatedTasks] = useState<RepeatedTask[]>([])
     const [rTaskInstances, setRTaskInstances] = useState<RTaskInstance[]>([])
@@ -99,7 +122,9 @@ export default function TasksPage() {
     const [sortDir, setSortDir] = useState<SortDir>('desc')
     const initialTab = (searchParams.get('tab') as ViewMode) ?? 'list'
     const [viewMode, setViewMode] = useState<ViewMode>(
-        ['list', 'tree', 'repeated'].includes(initialTab) ? initialTab : 'list',
+        ['list', 'tree', 'kanban', 'repeated'].includes(initialTab)
+            ? initialTab
+            : 'list',
     )
 
     const loadList = useCallback(async () => {
@@ -109,11 +134,8 @@ export default function TasksPage() {
                 getSimpleTasks(),
             ])
             setTable(tableData)
-            setTasks(
-                allTasks.filter(
-                    (t) => t.tableId === tableId && t.parentId === null,
-                ),
-            )
+            setStates(tableData.states)
+            setTableTasks(allTasks.filter((t) => t.tableId === tableId))
         } catch (err) {
             toast.error((err as Error).message)
         } finally {
@@ -180,6 +202,34 @@ export default function TasksPage() {
         if (viewMode === 'repeated') loadRepeated()
     }
 
+    const moveToState = async (item: KanbanItem, stateId: number) => {
+        // Optimistic update, reverted if the request fails
+        if (item.kind === 'task') {
+            const previous = tableTasks
+            setTableTasks((ts) =>
+                ts.map((t) => (t.id === item.id ? { ...t, stateId } : t)),
+            )
+            try {
+                await updateSimpleTask(item.id, { stateId })
+            } catch (err) {
+                setTableTasks(previous)
+                toast.error((err as Error).message)
+            }
+        } else {
+            const previous = rTaskInstances
+            setRTaskInstances((ts) =>
+                ts.map((t) => (t.id === item.id ? { ...t, stateId } : t)),
+            )
+            try {
+                await updateRTaskInstance(item.id, { stateId })
+            } catch (err) {
+                setRTaskInstances(previous)
+                toast.error((err as Error).message)
+            }
+        }
+    }
+
+    const tasks = tableTasks.filter((t) => t.parentId === null)
     const filtered = showFinished ? tasks : tasks.filter((t) => !t.finishedAt)
     const visible = sortTasks(filtered, sortField, sortDir)
 
@@ -190,7 +240,7 @@ export default function TasksPage() {
             : `/tasks/create?tableId=${tableId}`
 
     return (
-        <div className="page">
+        <div className={`page${viewMode === 'kanban' ? ' page-wide' : ''}`}>
             <div className="page-header">
                 <button className="back-btn" onClick={() => navigate('/')}>
                     <svg
@@ -250,6 +300,13 @@ export default function TasksPage() {
                             <IconTree />
                         </button>
                         <button
+                            className={`view-tab${viewMode === 'kanban' ? ' active' : ''}`}
+                            onClick={() => switchMode('kanban')}
+                            title="Kanban"
+                        >
+                            <IconKanban />
+                        </button>
+                        <button
                             className={`view-tab${viewMode === 'repeated' ? ' active' : ''}`}
                             onClick={() => switchMode('repeated')}
                             title="Repeated tasks"
@@ -280,7 +337,7 @@ export default function TasksPage() {
                                 )}
                                 Finished
                             </button>
-                            {viewMode === 'list' && (
+                            {(viewMode === 'list' || viewMode === 'kanban') && (
                                 <SortBar
                                     field={sortField}
                                     dir={sortDir}
@@ -364,6 +421,28 @@ export default function TasksPage() {
                                 return null
                             })()}
                         </>
+                    ) : viewMode === 'kanban' ? (
+                        <KanbanBoard
+                            states={states}
+                            tasks={
+                                showFinished
+                                    ? tableTasks
+                                    : tableTasks.filter((t) => !t.finishedAt)
+                            }
+                            instances={
+                                showFinished
+                                    ? rTaskInstances
+                                    : rTaskInstances.filter(
+                                          (t) => !t.finishedAt,
+                                      )
+                            }
+                            sortField={sortField}
+                            sortDir={sortDir}
+                            onMove={moveToState}
+                            onEditStates={() =>
+                                navigate(`/todo-table/${tableId}/edit`)
+                            }
+                        />
                     ) : viewMode === 'tree' ? (
                         treeLoading ? (
                             <div className="spinner-wrap">

@@ -7,11 +7,16 @@ const PRIORITY_RANK: Record<string, number> = {
     low: 2,
 }
 
-export function sortTasks(
-    tasks: SimpleTaskBase[],
+type Sortable = Pick<
+    SimpleTaskBase,
+    'title' | 'priority' | 'deadline' | 'createdAt'
+>
+
+export function sortTasks<T extends Sortable>(
+    tasks: T[],
     field: SortField,
     dir: SortDir,
-): SimpleTaskBase[] {
+): T[] {
     const sign = dir === 'asc' ? 1 : -1
     return [...tasks].sort((a, b) => {
         switch (field) {
