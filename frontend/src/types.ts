@@ -21,8 +21,18 @@ export interface UserInput {
     name: string
 }
 
+export interface TodoTableState {
+    id: number
+    tableId: number
+    state: string
+    position: number
+    createdAt: string
+    updatedAt: string
+}
+
 export interface TodoTableWithUsers extends TodoTable {
     users: User[]
+    states: TodoTableState[]
 }
 
 export interface TodoTableTaskCounts {

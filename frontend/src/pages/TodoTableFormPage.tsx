@@ -9,8 +9,16 @@ import {
     getUsers,
     getUserTodoTables,
     setUserTodoTables,
+    addTodoTableState,
+    setTodoTableStatePosition,
+    deleteTodoTableState,
 } from '../api'
 import { avatarColor } from '../utils/avatar'
+import { arrayMove } from '@dnd-kit/sortable'
+import TableStatesEditor, {
+    type StateItem,
+} from '../components/TableStatesEditor'
+import ConfirmDialog from '../components/ConfirmDialog'
 
 export default function TodoTableFormPage() {
     const { id } = useParams<{ id: string }>()
@@ -25,6 +33,10 @@ export default function TodoTableFormPage() {
     const [connectOpen, setConnectOpen] = useState(false)
     const [connectingId, setConnectingId] = useState<number | null>(null)
     const connectWrapperRef = useRef<HTMLDivElement>(null)
+    const [states, setStates] = useState<StateItem[]>([])
+    const [stateToDelete, setStateToDelete] = useState<StateItem | null>(null)
+    // States staged before the table exists get temporary negative ids
+    const nextTempStateId = useRef(-1)
 
     useEffect(() => {
         if (!connectOpen) return
@@ -42,6 +54,7 @@ export default function TodoTableFormPage() {
         setName(t.name)
         setSilent(t.silent)
         setConnectedUsers(t.users)
+        setStates(t.states)
     }, [id])
 
     useEffect(() => {
@@ -89,6 +102,56 @@ export default function TodoTableFormPage() {
         setConnectedUsers((prev) => prev.filter((u) => u.id !== userId))
     }
 
+    const handleAddState = async (state: string) => {
+        if (!isEdit) {
+            const tempId = nextTempStateId.current--
+            setStates((prev) => [...prev, { id: tempId, state }])
+            return
+        }
+        try {
+            const created = await addTodoTableState(Number(id), state)
+            setStates((prev) => [...prev, created])
+        } catch (err) {
+            toast.error((err as Error).message)
+        }
+    }
+
+    const handleMoveState = async (stateId: number, newIndex: number) => {
+        const previous = states
+        const oldIndex = previous.findIndex((s) => s.id === stateId)
+        setStates(arrayMove(previous, oldIndex, newIndex))
+        if (!isEdit) return
+        try {
+            setStates(
+                await setTodoTableStatePosition(Number(id), stateId, newIndex),
+            )
+        } catch (err) {
+            setStates(previous)
+            toast.error((err as Error).message)
+        }
+    }
+
+    const handleDeleteState = (stateId: number) => {
+        if (!isEdit) {
+            setStates((prev) => prev.filter((s) => s.id !== stateId))
+            return
+        }
+        setStateToDelete(states.find((s) => s.id === stateId) ?? null)
+    }
+
+    const confirmDeleteState = async () => {
+        if (!stateToDelete) return
+        const stateId = stateToDelete.id
+        setStateToDelete(null)
+        try {
+            await deleteTodoTableState(Number(id), stateId)
+            setStates((prev) => prev.filter((s) => s.id !== stateId))
+            toast.success('State deleted.')
+        } catch (err) {
+            toast.error((err as Error).message)
+        }
+    }
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         if (!name.trim()) {
@@ -107,6 +170,9 @@ export default function TodoTableFormPage() {
                 })
                 for (const user of connectedUsers) {
                     await addTableToUser(user.id, created.id)
+                }
+                for (const s of states) {
+                    await addTodoTableState(created.id, s.state)
                 }
                 toast.success('Table created.')
             }
@@ -201,6 +267,22 @@ export default function TodoTableFormPage() {
                     </div>
                 </form>
             </div>
+
+            <TableStatesEditor
+                states={states}
+                onAdd={handleAddState}
+                onMove={handleMoveState}
+                onDelete={handleDeleteState}
+            />
+
+            {stateToDelete && (
+                <ConfirmDialog
+                    title="Delete state"
+                    message={`Delete state "${stateToDelete.state}"? Tasks in this state will be left without a state and won't show on the kanban.`}
+                    onConfirm={confirmDeleteState}
+                    onCancel={() => setStateToDelete(null)}
+                />
+            )}
 
             <div className="form-card connected-users-card">
                 <div className="connected-users-header">

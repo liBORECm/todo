@@ -1635,3 +1635,88 @@ body {
     font-size: 13px;
     color: var(--muted);
 }
+
+/* ── Table states (todo table form) ──────────── */
+
+.table-states-card {
+    margin-top: 18px;
+}
+
+.table-states-hint {
+    margin-top: 0;
+    margin-bottom: 14px;
+}
+
+.state-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 14px;
+    padding: 0;
+}
+
+.state-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px 7px 6px;
+    border-radius: var(--r-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.state-row.dragging {
+    position: relative;
+    z-index: 1;
+    box-shadow: var(--sh-lift);
+    background: var(--surface);
+}
+
+.state-row-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: var(--r-xs);
+    background: transparent;
+    color: var(--muted);
+    cursor: grab;
+    padding: 0;
+    touch-action: none;
+}
+
+.state-row-handle:hover {
+    background: var(--border);
+    color: var(--ink);
+}
+
+.state-row.dragging .state-row-handle {
+    cursor: grabbing;
+}
+
+.state-row-index {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--faint);
+    min-width: 14px;
+}
+
+.state-row-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.state-add-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}

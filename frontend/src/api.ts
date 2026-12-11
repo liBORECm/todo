@@ -1,6 +1,7 @@
 import type {
     TodoTable,
     TodoTableWithUsers,
+    TodoTableState,
     SimpleTask,
     SimpleTaskInput,
     SimpleTaskPatchInput,
@@ -59,6 +60,30 @@ export const updateTodoTable = (
 
 export const deleteTodoTable = (id: number) =>
     request<void>(`/todo-table/${id}`, { method: 'DELETE' })
+
+export const addTodoTableState = (tableId: number, state: string) =>
+    request<TodoTableState>(`/todo-table/${tableId}/state`, {
+        method: 'POST',
+        body: JSON.stringify({ state }),
+    })
+
+export const setTodoTableStatePosition = (
+    tableId: number,
+    stateId: number,
+    position: number,
+) =>
+    request<TodoTableState[]>(
+        `/todo-table/${tableId}/state/${stateId}/position`,
+        {
+            method: 'PATCH',
+            body: JSON.stringify({ position }),
+        },
+    )
+
+export const deleteTodoTableState = (tableId: number, stateId: number) =>
+    request<void>(`/todo-table/${tableId}/state/${stateId}`, {
+        method: 'DELETE',
+    })
 
 export const getUsers = () => request<User[]>('/user?limit=1000')
 
